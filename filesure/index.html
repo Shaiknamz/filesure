@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Filings Story — 60-Second Visual Brief</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">TP</div>
+        <span>Filings Story</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="dataset-pill" id="activeDatasetPill">
+          <span class="dataset-dot"></span>
+          <span id="activeDatasetName">Tarangini Packaging (Default)</span>
+        </span>
+        <button type="button" class="btn btn-primary" id="openModalBtn">
+          <span>&#9881;</span> Test / Load JSON
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main id="dashboardView">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-content">
+          <div class="hero-badges" id="heroBadges"></div>
+          <h1 id="companyName">Tarangini Packaging Private Limited</h1>
+          <p class="hero-summary" id="storySummary"></p>
+        </div>
+      </section>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid" id="kpiGrid" aria-label="Key Financial Highlights"></section>
+
+      <!-- Chart Section -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Revenue &amp; Profit Trajectory</h2>
+            <p class="section-sub" id="chartSubtitle">Normalized to a single currency unit with gaps and source anomalies preserved honestly.</p>
+          </div>
+          <div class="toggle-group" role="group" aria-label="Currency Unit Toggle">
+            <button type="button" class="toggle-btn active" data-unit="lakhs" id="unitLakhsBtn">&#8377; Lakhs</button>
+            <button type="button" class="toggle-btn" data-unit="crores" id="unitCroresBtn">&#8377; Crores</button>
+          </div>
+        </div>
+
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch swatch-rev"></span> Revenue</span>
+          <span class="legend-item"><span class="legend-swatch swatch-prof"></span> Profit</span>
+          <span class="legend-item"><span class="legend-swatch swatch-loss"></span> Net Loss</span>
+          <span class="legend-item"><span class="legend-swatch swatch-flag"></span> Flagged Unit Error</span>
+          <span class="legend-item"><span class="legend-swatch swatch-gap"></span> Missing Year Gap</span>
+        </div>
+
+        <div class="chart-shell">
+          <div class="chart-scroll" id="chartScroll">
+            <svg id="financialChart" class="chart-svg" role="img" aria-label="Revenue and profit bar chart"></svg>
+          </div>
+          <div class="scroll-hint" id="scrollHint">&#8592; Scroll horizontally to inspect all financial years &#8594;</div>
+        </div>
+      </section>
+
+      <!-- Timeline Section -->
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Key Milestones</h2>
+            <p class="section-sub">Sorted strictly by parsed filing date so corporate events stay in true chronological order.</p>
+          </div>
+        </div>
+        <div class="timeline-list" id="timelineList"></div>
+        <div class="timeline-footer hidden" id="timelineFooter">
+          <button type="button" class="btn btn-soft" id="toggleTimelineBtn">Show all milestones</button>
+        </div>
+      </section>
+
+      <!-- Data Quality Drawer -->
+      <details class="quality-drawer" id="qualityDrawer">
+        <summary>
+          <div class="quality-summary-left">
+            <span>Data Quality &amp; Cleaning Notes</span>
+            <span class="quality-pills" id="qualityPills"></span>
+          </div>
+          <span class="drawer-chevron">&#9660;</span>
+        </summary>
+        <div class="quality-body" id="qualityBody"></div>
+      </details>
+    </main>
+
+    <!-- Empty State View -->
+    <section class="empty-state hidden" id="emptyStateView" aria-live="polite">
+      <div class="empty-icon">&#128194;</div>
+      <h2 id="emptyTitle">No Filings Found</h2>
+      <p id="emptyDesc">This JSON file has an empty filings list, so there is no financial timeline to display yet. Upload another JSON file or switch back to the sample company.</p>
+      <div class="empty-actions">
+        <button type="button" class="btn btn-primary" id="emptyLoadDefaultBtn">Load Default Company</button>
+        <button type="button" class="btn btn-secondary" id="emptyOpenModalBtn">Open Test / Load JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div class="chart-tooltip" id="chartTooltip" role="tooltip"></div>
+
+  <!-- Test / Load JSON Modal -->
+  <div class="modal-backdrop" id="jsonModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Test / Load Company JSON</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <span class="modal-label">Quick Test Presets</span>
+          <div class="preset-grid">
+            <button type="button" class="preset-btn p-default" id="presetDefaultBtn">Default Data</button>
+            <button type="button" class="preset-btn p-empty" id="presetEmptyBtn">Empty State</button>
+            <button type="button" class="preset-btn p-invalid" id="presetInvalidBtn">Invalid JSON</button>
+            <button type="button" class="preset-btn p-long" id="presetLongBtn">Long Data (20 Yrs)</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="modal-label">Upload .json File</span>
+          <div class="dropzone" id="fileDropzone" tabindex="0" role="button" aria-label="Upload JSON file">
+            <p>Drop a <code>.json</code> file here or click to browse</p>
+            <span>Runs 100% locally in your browser — nothing is uploaded to a server</span>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <div>
+          <span class="modal-label">Paste or Edit JSON</span>
+          <textarea id="jsonTextarea" class="json-textarea" spellcheck="false" placeholder='{"company": "Example Pvt Ltd", "filings": [...]}'></textarea>
+        </div>
+
+        <div class="modal-error" id="modalError" role="alert"></div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="resetDefaultBtn">Reset to Default</button>
+          <button type="button" class="btn btn-primary" id="applyJsonBtn">Apply &amp; Render JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
